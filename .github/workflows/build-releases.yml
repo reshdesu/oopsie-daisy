@@ -384,16 +384,23 @@ jobs:
         wget -c "https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage"
         chmod +x appimagetool-x86_64.AppImage
         
-        # Extract the AppImage tool since FUSE isn't available in CI
-        echo "Extracting AppImage tool..."
-        ./appimagetool-x86_64.AppImage --appimage-extract
+        # Download AppImage runtime
+        wget -c "https://github.com/AppImage/AppImageKit/releases/download/continuous/runtime-x86_64"
+        chmod +x runtime-x86_64
         
-        # Try using mksquashfs directly to bypass desktop file validation
-        echo "Creating AppImage using mksquashfs directly..."
+        # Create proper AppImage with runtime
+        echo "Creating AppImage with proper runtime..."
         cd "dist"
         
-        # Use mksquashfs to create the AppImage
-        ../squashfs-root/usr/lib/appimagekit/mksquashfs "AppDir" "OopsieDaisy-Linux-x86_64.AppImage" -root-owned -no-progress
+        # Create Squashfs filesystem
+        mksquashfs "AppDir" "temp.squashfs" -root-owned -no-progress
+        
+        # Combine runtime + squashfs to create proper AppImage
+        cat ../runtime-x86_64 temp.squashfs > "OopsieDaisy-Linux-x86_64.AppImage"
+        chmod +x "OopsieDaisy-Linux-x86_64.AppImage"
+        
+        # Clean up temp file
+        rm temp.squashfs
         
         cd ..
         
