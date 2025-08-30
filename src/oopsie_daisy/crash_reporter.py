@@ -295,11 +295,15 @@ class CrashReporter:
             context = {}
         context.update(crash_config.DEFAULT_CONTEXT)
         
+        # Get current time in user's local timezone
+        from datetime import timezone
+        local_time = datetime.now().astimezone()
+        
         crash_data = {
             "app_name": self.app_name,
             "app_version": self.app_version,
             "platform": self.hardware_collector.system,
-            "crash_timestamp": datetime.utcnow().isoformat() + "Z",
+            "crash_timestamp": local_time.isoformat(),
             "error_message": error_message,
             "stack_trace": stack_trace,
             "severity": severity,
@@ -440,7 +444,9 @@ class CrashReporter:
                     crash["timestamp"] = current_time
                     # Also update the crash data timestamp if it exists
                     if "data" in crash and "crash_timestamp" in crash["data"]:
-                        crash["data"]["crash_timestamp"] = datetime.utcnow().isoformat() + "Z"
+                        from datetime import timezone
+                        local_time = datetime.now().astimezone()
+                        crash["data"]["crash_timestamp"] = local_time.isoformat()
                     valid_crashes.append(crash)
             
             if not valid_crashes:
