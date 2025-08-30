@@ -13,6 +13,8 @@ dependencies = [
     "psutil>=5.9.0",
     "numpy>=1.24.0",
     "pyopencl>=2023.1.4; platform_machine != 'arm64'",
+    "requests>=2.32.5",
+    "python-dotenv>=1.1.1",
 ]
 
 [project.optional-dependencies]

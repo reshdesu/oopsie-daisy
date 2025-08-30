@@ -16,6 +16,11 @@ jobs:
     steps:
     - uses: actions/checkout@v4
     
+    - name: Set crash reporting environment variables
+      run: |
+        echo "OOPSIE_DAISY_CRASH_API_URL=https://crash-analytics-api.mayuresh-kinare.workers.dev/report" >> $GITHUB_ENV
+        echo "OOPSIE_DAISY_CRASH_API_SECRET=ed61a02c6c60488e5c54b3f9a6aacc11b4fa3f60fed38f0134310cc333237490" >> $GITHUB_ENV
+    
     - name: Set up Python
       uses: actions/setup-python@v4
       with:
@@ -37,6 +42,20 @@ jobs:
         export QT_QPA_PLATFORM=offscreen
         uv run pytest tests/test_minimal.py tests/test_init.py --cov=src/oopsie_daisy --cov-report=xml --cov-report=term-missing
     
+    - name: Test crash reporting integration
+      run: |
+        export QT_QPA_PLATFORM=offscreen
+        echo "Testing crash reporting configuration..."
+        uv run python -c "
+        import sys
+        sys.path.append('src')
+        from oopsie_daisy import crash_config
+        print(f'API URL: {crash_config.CRASH_API_URL}')
+        print(f'App Version: {crash_config.APP_VERSION}')
+        print(f'Crash Reporting Enabled: {crash_config.ENABLE_CRASH_REPORTING}')
+        print('✅ Crash reporting configuration loaded successfully')
+        "
+    
     - name: Upload test results
       uses: actions/upload-artifact@v4
       if: always()
@@ -48,6 +67,11 @@ jobs:
     runs-on: windows-latest
     steps:
     - uses: actions/checkout@v4
+    
+    - name: Set crash reporting environment variables
+      run: |
+        echo "OOPSIE_DAISY_CRASH_API_URL=https://crash-analytics-api.mayuresh-kinare.workers.dev/report" >> $env:GITHUB_ENV
+        echo "OOPSIE_DAISY_CRASH_API_SECRET=ed61a02c6c60488e5c54b3f9a6aacc11b4fa3f60fed38f0134310cc333237490" >> $env:GITHUB_ENV
     
     - name: Set up Python
       uses: actions/setup-python@v4
@@ -154,6 +178,11 @@ jobs:
     steps:
     - uses: actions/checkout@v4
     
+    - name: Set crash reporting environment variables
+      run: |
+        echo "OOPSIE_DAISY_CRASH_API_URL=https://crash-analytics-api.mayuresh-kinare.workers.dev/report" >> $GITHUB_ENV
+        echo "OOPSIE_DAISY_CRASH_API_SECRET=ed61a02c6c60488e5c54b3f9a6aacc11b4fa3f60fed38f0134310cc333237490" >> $GITHUB_ENV
+    
     - name: Set up Python
       uses: actions/setup-python@v4
       with:
@@ -188,6 +217,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
+    
+    - name: Set crash reporting environment variables
+      run: |
+        echo "OOPSIE_DAISY_CRASH_API_URL=https://crash-analytics-api.mayuresh-kinare.workers.dev/report" >> $GITHUB_ENV
+        echo "OOPSIE_DAISY_CRASH_API_SECRET=ed61a02c6c60488e5c54b3f9a6aacc11b4fa3f60fed38f0134310cc333237490" >> $GITHUB_ENV
     
     - name: Set up Python
       uses: actions/setup-python@v4

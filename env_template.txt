@@ -1,0 +1,5 @@
+# Copy this file to .env and test
+HMAC_SECRET=ed61a02c6c60488e5c54b3f9a6aacc11b4fa3f60fed38f0134310cc333237490
+API_URL=https://crash-analytics-api.mayuresh-kinare.workers.dev/report
+
+
