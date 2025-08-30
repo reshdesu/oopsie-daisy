@@ -448,6 +448,7 @@ jobs:
         path: |
           dist/OopsieDaisy-Linux
           dist/OopsieDaisy-Linux-x86_64.AppImage
+          dist/OopsieDaisy-Linux-x86_64.tar.gz
 
   create-release:
     needs: [run-tests, build-windows, build-macos, build-linux]  # Ensure tests pass and all builds complete
