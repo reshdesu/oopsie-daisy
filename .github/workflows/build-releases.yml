@@ -380,6 +380,14 @@ jobs:
         Keywords=recovery;file;deleted;restore;recover;
         EOF
         
+        # Create AppRun script
+        cat > "dist/AppDir/AppRun" << 'EOF'
+        #!/bin/bash
+        cd "$(dirname "$0")"
+        exec "$(dirname "$0")/usr/bin/oopsie-daisy" "$@"
+        EOF
+        chmod +x "dist/AppDir/AppRun"
+        
         # Download AppImage tools
         wget -c "https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage"
         chmod +x appimagetool-x86_64.AppImage
