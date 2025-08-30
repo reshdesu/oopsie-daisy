@@ -380,11 +380,19 @@ jobs:
         Keywords=recovery;file;deleted;restore;recover;
         EOF
         
-        # Create AppRun script
+        # Create AppRun script with system error detection
         cat > "dist/AppDir/AppRun" << 'EOF'
         #!/bin/bash
         cd "$(dirname "$0")"
-        exec "$(dirname "$0")/usr/bin/oopsie-daisy" "$@"
+        
+        # Run system error checks before launching
+        if [ -f "usr/bin/oopsie-daisy" ]; then
+            # Try to run system error checks (will fail silently if not available)
+            python3 -c "from oopsie_daisy.system_error_reporter import SystemErrorReporter; SystemErrorReporter().run_preflight_checks()" 2>/dev/null || true
+        fi
+        
+        # Launch the application
+        exec "usr/bin/oopsie-daisy" "$@"
         EOF
         chmod +x "dist/AppDir/AppRun"
         
