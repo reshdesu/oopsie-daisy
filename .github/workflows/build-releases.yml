@@ -89,22 +89,32 @@ jobs:
         # Set Qt platform for headless testing
         echo "QT_QPA_PLATFORM=offscreen" >> $env:GITHUB_ENV
         # Install Visual C++ Redistributable (needed for Qt)
-        # Try multiple sources and versions for reliability
-        try {
-          choco install --no-progress -y vcredist2019
-        } catch {
-          Write-Host "vcredist2019 failed, trying vcredist2015-2022..."
-          try {
-            choco install --no-progress -y vcredist2015-2022
-          } catch {
-            Write-Host "vcredist2015-2022 failed, trying vcredist..."
+        Write-Host "Attempting to install Visual C++ Redistributable..."
+        
+        # Try different package names that actually exist in Chocolatey
+        $packages = @("vcredist2015-2022", "vcredist2019", "vcredist2017", "vcredist2015")
+        $installed = $false
+        
+        foreach ($package in $packages) {
+          if (-not $installed) {
+            Write-Host "Trying to install $package..."
             try {
-              choco install --no-progress -y vcredist
+              choco install --no-progress -y $package
+              if ($LASTEXITCODE -eq 0) {
+                Write-Host "Successfully installed $package"
+                $installed = $true
+              } else {
+                Write-Host "$package installation failed with exit code $LASTEXITCODE"
+              }
             } catch {
-              Write-Host "All vcredist attempts failed, continuing without it..."
-              Write-Host "This may cause Qt issues but the build should continue"
+              Write-Host "Exception installing $package : $($_.Exception.Message)"
             }
           }
+        }
+        
+        if (-not $installed) {
+          Write-Host "Warning: Could not install any Visual C++ Redistributable package"
+          Write-Host "This may cause Qt issues but the build should continue"
         }
       shell: pwsh
     
