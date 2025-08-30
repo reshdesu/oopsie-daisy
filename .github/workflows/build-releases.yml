@@ -388,12 +388,17 @@ jobs:
         echo "Extracting AppImage tool..."
         ./appimagetool-x86_64.AppImage --appimage-extract
         
-        # Create AppImage using the extracted tool
-        echo "Creating AppImage using extracted tool..."
+        # Try using the extracted appimagetool binary directly
+        echo "Creating AppImage using extracted appimagetool binary..."
         cd "dist"
-        # Copy desktop file to current directory so AppRun can find it
+        
+        # Copy desktop file to multiple locations to ensure it's found
         cp "AppDir/usr/share/applications/oopsie-daisy.desktop" "oopsie-daisy.desktop"
-        ../squashfs-root/AppRun "AppDir" "OopsieDaisy-Linux-x86_64.AppImage"
+        cp "AppDir/usr/share/applications/oopsie-daisy.desktop" "../oopsie-daisy.desktop"
+        
+        # Try using the extracted appimagetool binary
+        ../squashfs-root/usr/bin/appimagetool "AppDir" "OopsieDaisy-Linux-x86_64.AppImage"
+        
         cd ..
         
         echo "AppImage created: dist/OopsieDaisy-Linux-x86_64.AppImage"
