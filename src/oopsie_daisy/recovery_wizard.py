@@ -4,6 +4,7 @@ Recovery Wizard UI - Professional file recovery interface like EaseUS Data Recov
 """
 
 import sys
+import time
 from pathlib import Path
 from typing import List, Dict, Optional
 from PySide6.QtWidgets import (
@@ -19,6 +20,99 @@ from PySide6.QtGui import QPixmap, QIcon, QFont, QPainter, QColor
 
 from .advanced_recovery import AdvancedRecoveryEngine, RecoveryMode, RecoveredFile
 from .hardware_monitor_qt import ScanHardwareMonitor
+
+
+class RecoveryWizard:
+    """Main recovery wizard class with both GUI and console modes."""
+    
+    def __init__(self):
+        self.engine = AdvancedRecoveryEngine()
+    
+    def run_console_mode(self):
+        """Run the recovery wizard in console mode."""
+        print("🐱 Oopsie Daisy - File Recovery Tool")
+        print("=" * 50)
+        print("Running in console mode due to GUI issues.")
+        print("This mode provides basic file recovery functionality.")
+        print()
+        
+        try:
+            # Show available drives
+            drives = self.engine.get_available_drives()
+            if not drives:
+                print("❌ No drives found for recovery.")
+                return
+            
+            print("Available drives:")
+            for i, drive in enumerate(drives, 1):
+                print(f"  {i}. {drive.path} ({drive.size_gb:.1f} GB)")
+            
+            # Get user selection
+            while True:
+                try:
+                    choice = input(f"\nSelect drive (1-{len(drives)}): ").strip()
+                    drive_index = int(choice) - 1
+                    if 0 <= drive_index < len(drives):
+                        selected_drive = drives[drive_index]
+                        break
+                    else:
+                        print("Invalid selection. Please try again.")
+                except ValueError:
+                    print("Please enter a number.")
+            
+            print(f"\nSelected: {selected_drive.path}")
+            print("Starting scan...")
+            
+            # Perform scan
+            recovered_files = self.engine.scan_drive(selected_drive.path, RecoveryMode.QUICK)
+            
+            if not recovered_files:
+                print("❌ No files found for recovery.")
+                return
+            
+            print(f"\nFound {len(recovered_files)} files for recovery:")
+            for i, file_info in enumerate(recovered_files[:10], 1):  # Show first 10
+                print(f"  {i}. {file_info.name} ({file_info.size_mb:.1f} MB)")
+            
+            if len(recovered_files) > 10:
+                print(f"  ... and {len(recovered_files) - 10} more files")
+            
+            # Get recovery directory
+            recovery_dir = input("\nEnter recovery directory path: ").strip()
+            if not recovery_dir:
+                recovery_dir = f"recovered_files_{int(time.time())}"
+            
+            print(f"\nRecovering files to: {recovery_dir}")
+            
+            # Recover files
+            successful = 0
+            failed = 0
+            
+            for i, file_info in enumerate(recovered_files, 1):
+                print(f"Recovering {i}/{len(recovered_files)}: {file_info.name}")
+                try:
+                    success = self.engine.recover_file(file_info, recovery_dir)
+                    if success:
+                        successful += 1
+                        print(f"  ✅ Recovered: {file_info.name}")
+                    else:
+                        failed += 1
+                        print(f"  ❌ Failed: {file_info.name}")
+                except Exception as e:
+                    failed += 1
+                    print(f"  ❌ Error: {file_info.name} - {str(e)[:50]}")
+            
+            print(f"\nRecovery complete!")
+            print(f"✅ Successfully recovered: {successful} files")
+            print(f"❌ Failed to recover: {failed} files")
+            print(f"📁 Files saved to: {recovery_dir}")
+            
+        except KeyboardInterrupt:
+            print("\n\nRecovery cancelled by user.")
+        except Exception as e:
+            print(f"\n❌ Error during recovery: {e}")
+            import traceback
+            traceback.print_exc()
 
 
 class FileRecoveryThread(QThread):

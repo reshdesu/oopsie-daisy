@@ -829,14 +829,61 @@ class OopsieDaisyMainWindow(QMainWindow):
 
 
 def run_app():
-    app = QApplication(sys.argv)
-    
-    # Set application properties
-    app.setApplicationName("Oopsie Daisy")
-    app.setApplicationDisplayName("🐱 Oopsie Daisy - File Recovery")
-    app.setApplicationVersion("0.1.0")
-    
-    window = OopsieDaisyMainWindow()
-    window.show()
-    
-    sys.exit(app.exec())
+    try:
+        # Try to set Qt platform to xcb if not already set
+        if 'QT_QPA_PLATFORM' not in os.environ:
+            os.environ['QT_QPA_PLATFORM'] = 'xcb'
+        
+        from PySide6.QtWidgets import QApplication
+        app = QApplication(sys.argv)
+        
+        # Set application properties
+        app.setApplicationName("Oopsie Daisy")
+        app.setApplicationDisplayName("🐱 Oopsie Daisy - File Recovery")
+        app.setApplicationVersion("0.1.0")
+        
+        window = OopsieDaisyMainWindow()
+        window.show()
+        
+        sys.exit(app.exec())
+        
+    except Exception as e:
+        print(f"Failed to start GUI application: {e}")
+        print("Available Qt platforms:")
+        try:
+            from PySide6.QtWidgets import QApplication
+            temp_app = QApplication([])
+            print(f"  - {temp_app.platformName()}")
+            temp_app.quit()
+        except:
+            pass
+        
+        print("\nTrying alternative platforms...")
+        
+        # Try alternative platforms
+        alternative_platforms = ['wayland', 'offscreen', 'minimal']
+        for platform in alternative_platforms:
+            try:
+                print(f"Trying platform: {platform}")
+                os.environ['QT_QPA_PLATFORM'] = platform
+                
+                from PySide6.QtWidgets import QApplication
+                app = QApplication(sys.argv)
+                app.setApplicationName("Oopsie Daisy")
+                app.setApplicationDisplayName("🐱 Oopsie Daisy - File Recovery")
+                app.setApplicationVersion("0.1.0")
+                
+                window = OopsieDaisyMainWindow()
+                window.show()
+                
+                sys.exit(app.exec())
+                
+            except Exception as platform_error:
+                print(f"Platform {platform} failed: {platform_error}")
+                continue
+        
+        print("All GUI platforms failed. Starting in console mode...")
+        # Fallback to console mode
+        from .recovery_wizard import RecoveryWizard
+        wizard = RecoveryWizard()
+        wizard.run_console_mode()

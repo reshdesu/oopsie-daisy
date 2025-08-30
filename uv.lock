@@ -233,6 +233,11 @@ test = [
     { name = "pytest-qt" },
 ]
 
+[package.dev-dependencies]
+dev = [
+    { name = "pytest-cov" },
+]
+
 [package.metadata]
 requires-dist = [
     { name = "numpy", specifier = ">=1.24.0" },
@@ -250,6 +255,9 @@ requires-dist = [
     { name = "send2trash", specifier = ">=1.8.0" },
 ]
 provides-extras = ["test", "gpu"]
+
+[package.metadata.requires-dev]
+dev = [{ name = "pytest-cov", specifier = ">=6.2.1" }]
 
 [[package]]
 name = "packaging"
