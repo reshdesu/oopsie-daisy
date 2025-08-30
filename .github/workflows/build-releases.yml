@@ -89,7 +89,23 @@ jobs:
         # Set Qt platform for headless testing
         echo "QT_QPA_PLATFORM=offscreen" >> $env:GITHUB_ENV
         # Install Visual C++ Redistributable (needed for Qt)
-        choco install --no-progress -y vcredist2019
+        # Try multiple sources and versions for reliability
+        try {
+          choco install --no-progress -y vcredist2019
+        } catch {
+          Write-Host "vcredist2019 failed, trying vcredist2015-2022..."
+          try {
+            choco install --no-progress -y vcredist2015-2022
+          } catch {
+            Write-Host "vcredist2015-2022 failed, trying vcredist..."
+            try {
+              choco install --no-progress -y vcredist
+            } catch {
+              Write-Host "All vcredist attempts failed, continuing without it..."
+              Write-Host "This may cause Qt issues but the build should continue"
+            }
+          }
+        }
       shell: pwsh
     
     - name: Verify imports work
