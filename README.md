@@ -1,167 +1,201 @@
-# 🐱 Oopsie Daisy - Professional File Recovery Tool
+# 🐱 Oopsie Daisy
 
-**A powerful, cross-platform file recovery application with adorable kitten theme and advanced GPU acceleration.**
+**A powerful Python application with integrated crash reporting and hardware monitoring**
 
-[![Build Status](https://github.com/reshdesu/oopsie-daisy/actions/workflows/build-releases.yml/badge.svg)](https://github.com/reshdesu/oopsie-daisy/actions)
-[![Test Coverage](https://github.com/reshdesu/oopsie-daisy/actions/workflows/test-coverage.yml/badge.svg)](https://github.com/reshdesu/oopsie-daisy/actions)
-[![Release](https://img.shields.io/github/v/release/reshdesu/oopsie-daisy)](https://github.com/reshdesu/oopsie-daisy/releases)
+Oopsie Daisy is a feature-rich Python application that demonstrates best practices for crash reporting, hardware monitoring, and cross-platform deployment. Built with modern Python technologies and integrated with the [Crash Analytics API](https://github.com/reshdesu/crash-analytics-api) for comprehensive error tracking.
 
-![Oopsie Daisy Screenshot](https://user-images.githubusercontent.com/placeholder/oopsie-daisy-screenshot.png)
+## ✨ Features
 
-## ✨ What Makes This Special?
-
-Unlike intimidating recovery tools, **Oopsie Daisy makes file recovery accessible to everyone** while providing professional-grade features under the hood.
-
-- 🎯 **Point-and-click simplicity** - No technical knowledge required
-- 🚀 **GPU acceleration** - Uses NVIDIA, AMD, Intel GPUs for faster scanning  
-- 🌍 **Cross-platform** - Windows, macOS, Linux native support
-- 🐱 **Stress-free design** - Cute interface makes recovery less stressful
-- 🔒 **Privacy-first** - Everything runs locally, no data leaves your computer
+- **🔍 Hardware Monitoring**: Real-time CPU, memory, and disk usage tracking
+- **🚨 Crash Reporting**: Automatic crash detection and reporting to analytics service
+- **🌍 Cross-Platform**: Works on Windows, macOS, and Linux
+- **📊 Analytics Dashboard**: View crash reports and system insights
+- **🔐 Secure**: HMAC-authenticated API communication
+- **📱 Modern UI**: Qt-based graphical interface
+- **⚡ Performance**: Optimized for real-time monitoring
 
 ## 🚀 Quick Start
 
-### Download & Run
-1. **[Download latest release](https://github.com/reshdesu/oopsie-daisy/releases)** for your platform
-2. **Windows**: Run `OopsieDaisy.exe` (click "More info" → "Run anyway" if Windows warns)
-3. **macOS**: Run `OopsieDaisy-macOS` (allow in Security settings if needed)  
-4. **Linux**: Make executable with `chmod +x OopsieDaisy-Linux` then run
-
-### Using the App
-1. **Select drive** to scan for deleted files
-2. **Choose scan mode** (Quick or Deep recovery)
-3. **Wait for scan** while watching real-time hardware stats
-4. **Preview and select** files to recover
-5. **Choose destination** and recover your files! 🎉
-
-## 📚 Complete Documentation
-
-For detailed guides, troubleshooting, and technical information:
-
-**Quick Links:**
-- **[Installation Guide](docs/Installation.md)** - Detailed setup for all platforms
-- **[Windows SmartScreen Help](docs/Windows-SmartScreen.md)** - Why Windows shows warnings & how to bypass
-- **[Testing Documentation](docs/Testing.md)** - Our comprehensive testing approach
-- **[Community Testing](docs/Community-Testing.md)** - Help test on different systems
-
-## 🛠️ For Developers
+### **Installation**
 
 ```bash
-git clone https://github.com/reshdesu/oopsie-daisy.git
+# Clone the repository
+git clone https://github.com/your-username/oopsie-daisy.git
 cd oopsie-daisy
-uv sync --extra test --extra gpu
-uv run oopsie-daisy
+
+# Install dependencies
+uv sync
+
+# Run the application
+uv run python -m oopsie_daisy
 ```
 
-**Developer Resources:**
-- **[CI/CD Process](docs/CI-CD-Process.md)** - Build and release workflow
-- **[Testing Documentation](docs/Testing.md)** - Comprehensive testing approach
-- **[Community Testing](docs/Community-Testing.md)** - Help expand our testing coverage
+### **Command Line Options**
 
-## 🧪 Testing & Quality Assurance
+```bash
+# Basic run
+python -m oopsie_daisy
 
-### **Comprehensive Testing Strategy**
+# Test crash reporting
+python -m oopsie_daisy --crash-test
 
-We maintain high code quality through a multi-layered testing approach:
-
-#### **1. Standard Python Tests (Every Commit)**
-- **Unit Tests**: Core functionality, edge cases, error handling
-- **Integration Tests**: Crash reporting, API communication, hardware specs
-- **Mocked API Tests**: Crash reporting without external dependencies
-- **Hardware Collection Tests**: System information gathering
-- **HMAC Authentication Tests**: Security signature validation
-
-#### **2. Build Pipeline Tests (Release Builds)**
-- **Executable Validation**: Verify built apps launch without crashing
-- **Cross-Platform Testing**: Windows, macOS, Linux compatibility
-- **Package Format Testing**: .exe, .dmg, .AppImage validation
-
-#### **3. Release Quality Gates**
-```yaml
-create-release:
-  needs: [run-tests, build-windows, build-macos, build-linux]
-  # Release CANNOT be created until ALL tests pass
+# Run with specific configuration
+python -m oopsie_daisy --config custom_config.py
 ```
 
-### **How Testing Protects Releases**
+## 📚 Documentation
 
-**Safety Chain:**
+### **User Documentation**
+- **[Installation Guide](docs/Installation.md)** - Setup and installation instructions
+- **[Testing Guide](docs/Testing.md)** - How to test the application
+- **[Community Testing](docs/Community-Testing.md)** - Community testing guidelines
+
+### **Developer Documentation**
+- **[Development Guide](docs/Development.md)** - Development setup and workflow
+- **[Release Process](docs/Release-Process.md)** - How releases are created and published
+- **[CI/CD Process](docs/CI-CD-Process.md)** - Continuous integration and deployment
+
+### **API Documentation**
+Oopsie Daisy integrates with the [Crash Analytics API](https://github.com/reshdesu/crash-analytics-api) for crash reporting. Comprehensive API documentation is available:
+
+- **[🚀 API Overview](docs/api/index.md)** - Complete API documentation and quick start
+- **[🐱 Oopsie Daisy Integration](docs/api/oopsie-daisy-integration.md)** - How to integrate with our crash reporting system
+- **[🔐 Authentication Guide](docs/api/authentication.md)** - HMAC security implementation
+- **[📡 API Endpoints](docs/api/endpoints.md)** - Complete API reference
+- **[💻 Code Examples](docs/api/examples.md)** - Working examples in multiple languages
+- **[📚 SDKs & Libraries](docs/api/sdks.md)** - Client libraries and tools
+- **[🔧 Best Practices](docs/api/best-practices.md)** - Integration guidelines and best practices
+
+## 🏗️ Architecture
+
 ```
-Commit → Tests Run → Tests Must Pass → Builds Can Start → Release Can Be Created
-   ↓           ↓           ↓              ↓              ↓
-  Any      Standard    Gate: Fail     Gate: Tests     Gate: All
-Commit    Python      = No Build      Must Pass       Must Pass
-         Tests Run
+oopsie_daisy/
+├── src/oopsie_daisy/
+│   ├── app.py                 # Main application logic
+│   ├── crash_reporter.py      # Crash reporting system
+│   ├── crash_config.py        # Configuration management
+│   ├── hardware_monitor_qt.py # Qt-based hardware monitor
+│   ├── recovery_wizard.py     # Recovery and troubleshooting
+│   └── version.py            # Version detection
+├── tests/                     # Test suite
+├── docs/                      # Documentation
+└── .github/workflows/         # CI/CD automation
 ```
 
-**What This Means:**
-- ✅ **Every release is guaranteed to have passed all tests**
-- ✅ **No broken code can be released**
-- ✅ **Tests run on every commit** (immediate feedback)
-- ✅ **Tests must pass before any release** (quality gate)
+## 🔧 Development
 
-### **Running Tests Locally**
+### **Prerequisites**
+- Python 3.8+
+- uv (Python package manager)
+- Qt development libraries (for GUI)
 
+### **Setup Development Environment**
+```bash
+# Clone and setup
+git clone https://github.com/your-username/oopsie-daisy.git
+cd oopsie-daisy
+
+# Install dependencies
+uv sync
+
+# Install development dependencies
+uv pip install pytest pytest-qt pytest-mock
+
+# Run tests
+uv run pytest
+
+# Run with development mode
+uv run python -m oopsie_daisy --dev
+```
+
+### **Building**
+```bash
+# Build for current platform
+uv run python build.py
+
+# Build for distribution
+uv run python -m PyInstaller oopsie_daisy.spec
+```
+
+## 🚀 Deployment
+
+### **Release Process**
+Releases are automatically built and published via GitHub Actions:
+
+1. **Tag Creation**: Create a git tag (e.g., `v1.2.3`)
+2. **Automated Build**: GitHub Actions builds for all platforms
+3. **Artifact Creation**: Generates platform-specific packages
+4. **Release Publishing**: Automatically published to GitHub Releases
+
+### **Supported Platforms**
+- **Windows**: `.exe` executable
+- **macOS**: `.dmg` with `.app` bundle
+- **Linux**: `.AppImage` (universal format)
+
+## 🤝 Contributing
+
+We welcome contributions! Please see our [Contributing Guidelines](CONTRIBUTING.md) for details.
+
+### **Development Workflow**
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Add tests
+5. Submit a pull request
+
+### **Testing**
 ```bash
 # Run all tests
 uv run pytest
 
 # Run specific test categories
-uv run pytest tests/test_crash_reporting_integration.py -v
-uv run pytest tests/test_gui_functionality.py -v
-
-# Run with coverage
-uv run pytest --cov=src/oopsie_daisy --cov-report=html
+uv run pytest -m "not gui"  # Skip GUI tests
+uv run pytest -m "crash"    # Crash reporting tests only
+uv run pytest -m "hardware" # Hardware monitoring tests only
 ```
 
-### **Test Categories**
+## 📊 Crash Analytics
 
-- **`test_minimal.py`**: Basic functionality tests
-- **`test_gui_functionality.py`**: User interface tests
-- **`test_crash_reporting_integration.py`**: Crash reporting system tests
-- **`test_gui_visual.py`**: Visual appearance tests
+Oopsie Daisy includes a comprehensive crash reporting system that:
 
-## 🚀 Release Process
+- **Automatically detects** application crashes and errors
+- **Collects hardware information** for debugging
+- **Sends secure reports** to the Crash Analytics API
+- **Provides fallback storage** when offline
+- **Integrates seamlessly** with the application lifecycle
 
-### **Automated Release Workflow**
+### **Crash Report Data**
+- Application name and version
+- Error messages and stack traces
+- Hardware specifications
+- System context and metadata
+- Timestamp and severity information
 
-1. **Create Git Tag**: `git tag v3.1.5 && git push origin v3.1.5`
-2. **Tests Run Automatically**: All standard Python tests execute
-3. **Quality Gate**: Release only proceeds if ALL tests pass
-4. **Cross-Platform Builds**: Windows (.exe), macOS (.dmg), Linux (.AppImage)
-5. **Package Validation**: Verify all built packages work correctly
-6. **Release Creation**: GitHub release with proper file extensions
+### **Privacy Features**
+- **No personal data** collected
+- **Anonymous reporting** by default
+- **GDPR compliant** data handling
+- **User consent** support
 
-### **Release Artifacts**
+## 🔗 Related Projects
 
-- **Windows**: `OopsieDaisy.exe` - Standard Windows executable
-- **macOS**: `OopsieDaisy-macOS.dmg` - Disk image with .app bundle
-- **Linux**: `OopsieDaisy-Linux-x86_64.AppImage` - Universal Linux package
-
-### **Version Management**
-
-- **Automatic Version Detection**: From `pyproject.toml`, git tags, or environment
-- **Semantic Versioning**: All versions follow `v1.2.3` format
-- **Crash Reporting Integration**: Built-in crash analytics with HMAC security
-
-## 🔒 Privacy & Security
-
-- ✅ **Local processing only** - No internet connections required
-- ✅ **Open source** - All code visible and auditable  
-- ✅ **Non-destructive** - Creates copies, never modifies originals
-- ✅ **Community tested** - Transparent development and testing
-
-## 🤝 Community
-
-- 🐛 **[Report Issues](https://github.com/reshdesu/oopsie-daisy/issues)** - Bug reports and feature requests
-- 💬 **[Discussions](https://github.com/reshdesu/oopsie-daisy/discussions)** - Questions and community support
-- 🧪 **[Community Testing](docs/Community-Testing.md)** - Help test on different systems
+- **[Crash Analytics API](https://github.com/reshdesu/crash-analytics-api)** - Universal crash reporting service
+- **[Hardware Monitor](https://github.com/your-username/hardware-monitor)** - System monitoring library
+- **[Recovery Wizard](https://github.com/your-username/recovery-wizard)** - Application recovery tools
 
 ## 📄 License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
+## 🆘 Support
+
+- **📖 Documentation**: Check the [docs/](docs/) directory
+- **🐛 Issues**: [Report problems on GitHub](https://github.com/your-username/oopsie-daisy/issues)
+- **💬 Discussions**: [Join the community](https://github.com/your-username/oopsie-daisy/discussions)
+- **📧 Direct Support**: [Contact the team](mailto:your-email@example.com)
+
 ---
 
-**Made with 💖, powered by 🐱 virtual kittens, and lots of ✨ twinkling stars!**
+**Built with ❤️ and ☕ by the Oopsie Daisy team**
 
-*Oopsie Daisy - Because losing files doesn't have to ruin your day!* 🌈
+*Making applications more reliable, one crash report at a time.*
