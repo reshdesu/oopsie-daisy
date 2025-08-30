@@ -390,7 +390,9 @@ jobs:
         
         # Create AppImage using the extracted tool
         echo "Creating AppImage using extracted tool..."
-        ./squashfs-root/AppRun "dist/AppDir" "dist/OopsieDaisy-Linux-x86_64.AppImage"
+        cd "dist"
+        ../squashfs-root/AppRun "AppDir" "OopsieDaisy-Linux-x86_64.AppImage"
+        cd ..
         
         echo "AppImage created: dist/OopsieDaisy-Linux-x86_64.AppImage"
         
