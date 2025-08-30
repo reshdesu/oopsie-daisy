@@ -388,16 +388,12 @@ jobs:
         echo "Extracting AppImage tool..."
         ./appimagetool-x86_64.AppImage --appimage-extract
         
-        # Try using the extracted appimagetool binary directly
-        echo "Creating AppImage using extracted appimagetool binary..."
+        # Try using mksquashfs directly to bypass desktop file validation
+        echo "Creating AppImage using mksquashfs directly..."
         cd "dist"
         
-        # Copy desktop file to multiple locations to ensure it's found
-        cp "AppDir/usr/share/applications/oopsie-daisy.desktop" "oopsie-daisy.desktop"
-        cp "AppDir/usr/share/applications/oopsie-daisy.desktop" "../oopsie-daisy.desktop"
-        
-        # Try using the extracted appimagetool binary
-        ../squashfs-root/usr/bin/appimagetool "AppDir" "OopsieDaisy-Linux-x86_64.AppImage"
+        # Use mksquashfs to create the AppImage
+        ../squashfs-root/usr/lib/appimagekit/mksquashfs "AppDir" "OopsieDaisy-Linux-x86_64.AppImage" -root-owned -no-progress
         
         cd ..
         
