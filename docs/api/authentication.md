@@ -1,39 +1,44 @@
-# 🔐 Authentication
+# Authentication Guide
 
-The Crash Analytics API uses **HMAC-SHA256** signature verification to ensure secure and authenticated communication.
+**HMAC-SHA256 authentication for the Crash Analytics API**
 
-## 🔑 How It Works
+All requests to the Crash Analytics API must be authenticated using HMAC-SHA256 signatures. This ensures that only authorized applications can submit crash reports and prevents data tampering.
 
-### **1. HMAC Signature Generation**
-Every API request must include an `X-HMAC-Signature` header containing a cryptographic signature of the request data.
+## How HMAC Works
 
-### **2. Security Benefits**
-- **Data Integrity**: Ensures the request hasn't been tampered with
-- **Authentication**: Verifies the request comes from an authorized source
-- **Replay Protection**: Prevents unauthorized reuse of requests
+HMAC (Hash-based Message Authentication Code) combines your secret key with the request data to create a unique signature:
 
-## 📝 Implementation Steps
+1. **Prepare your data** - JSON payload with sorted keys
+2. **Generate signature** - HMAC-SHA256 with your secret key
+3. **Send request** - Include signature in `X-HMAC-Signature` header
 
-### **Step 1: Prepare Your Data**
+## Implementation Steps
+
+### 1. Prepare Your Data
+
+Your crash data must have keys sorted alphabetically for consistent signatures:
+
 ```python
 import json
 
-# Your crash report data
 crash_data = {
     "app_name": "my-app",
-    "app_version": "v1.0.0",
+    "app_version": "v1.2.3",
     "crash_type": "error",
     "crash_message": "Something went wrong",
-    "crash_timestamp": "2025-08-30T21:30:00Z",
-    "platform": "python",
-    "hardware_specs": "Test environment"
+    "crash_timestamp": "2025-01-27T12:00:00Z",
+    "platform": "python"
 }
 
-# Convert to JSON string with sorted keys (IMPORTANT!)
-data_string = json.dumps(crash_data, sort_keys=True)
+# Sort keys alphabetically
+sorted_data = dict(sorted(crash_data.items()))
+data_string = json.dumps(sorted_data, separators=(',', ':'))
 ```
 
-### **Step 2: Generate HMAC Signature**
+### 2. Generate HMAC Signature
+
+Use your secret key to create the signature:
+
 ```python
 import hmac
 import hashlib
@@ -41,18 +46,21 @@ import hashlib
 # Your secret key (keep this secure!)
 secret_key = "ed61a02c6c60488e5c54b3f9a6aacc11b4fa3f60fed38f0134310cc333237490"
 
-# Generate HMAC-SHA256 signature
+# Generate HMAC signature
 signature = hmac.new(
     secret_key.encode('utf-8'),
     data_string.encode('utf-8'),
     hashlib.sha256
 ).hexdigest()
 
-# Format for header (include 'sha256=' prefix)
+# Add the required prefix
 hmac_header = f"sha256={signature}"
 ```
 
-### **Step 3: Send Request with Signature**
+### 3. Send Your Request
+
+Include the signature in the `X-HMAC-Signature` header:
+
 ```python
 import requests
 
@@ -63,58 +71,59 @@ headers = {
 
 response = requests.post(
     "https://crash-analytics-api.mayuresh-kinare.workers.dev/report",
-    data=data_string,  # Send raw JSON string, not parsed data
+    data=data_string,  # Send the exact string used for signature
     headers=headers
 )
 ```
 
-## ⚠️ Critical Requirements
+## Critical Requirements
 
-### **1. Sort JSON Keys**
-The JSON must be serialized with **sorted keys** to ensure consistent signatures:
-
-```python
-# ✅ CORRECT - Sorted keys
-data_string = json.dumps(crash_data, sort_keys=True)
-
-# ❌ WRONG - Unsorted keys may produce different signatures
-data_string = json.dumps(crash_data)
-```
-
-### **2. Send Raw Data**
-Send the **exact JSON string** used for signature generation:
+### Key Sorting
+Keys must be sorted alphabetically for consistent signatures:
 
 ```python
-# ✅ CORRECT - Send raw data string
-response = requests.post(url, data=data_string, headers=headers)
+# Correct - keys sorted alphabetically
+{"app_name": "my-app", "app_version": "v1.0.0", "crash_type": "error"}
 
-# ❌ WRONG - Don't use json= parameter
-response = requests.post(url, json=crash_data, headers=headers)
+# Incorrect - keys not sorted
+{"crash_type": "error", "app_name": "my-app", "app_version": "v1.0.0"}
 ```
 
-### **3. Include sha256= Prefix**
-The signature header must include the `sha256=` prefix:
+### Send Raw Data
+Send the exact JSON string used for signature generation:
 
 ```python
-# ✅ CORRECT
-headers["X-HMAC-Signature"] = f"sha256={signature}"
+# Correct - send the exact string
+requests.post(url, data=data_string, headers=headers)
 
-# ❌ WRONG
-headers["X-HMAC-Signature"] = signature
+# Incorrect - re-serializes the data
+requests.post(url, json=crash_data, headers=headers)
 ```
 
-## 🌍 Language Examples
+### Signature Format
+Always include the `sha256=` prefix:
 
-### **Python**
+```python
+# Correct
+"sha256=a1b2c3d4e5f6..."
+
+# Incorrect
+"a1b2c3d4e5f6..."
+```
+
+## Language Examples
+
+### Python
 ```python
 import requests
 import hmac
 import hashlib
 import json
 
-def send_crash_report(crash_data, secret_key, api_url):
+def send_crash_report(crash_data, secret_key):
     # Sort keys and serialize
-    data_string = json.dumps(crash_data, sort_keys=True)
+    sorted_data = dict(sorted(crash_data.items()))
+    data_string = json.dumps(sorted_data, separators=(',', ':'))
     
     # Generate signature
     signature = hmac.new(
@@ -123,25 +132,36 @@ def send_crash_report(crash_data, secret_key, api_url):
         hashlib.sha256
     ).hexdigest()
     
-    # Prepare headers
+    # Send request
     headers = {
         "Content-Type": "application/json",
         "X-HMAC-Signature": f"sha256={signature}"
     }
     
-    # Send request
-    response = requests.post(api_url, data=data_string, headers=headers)
-    return response
+    response = requests.post(
+        "https://crash-analytics-api.mayuresh-kinare.workers.dev/report",
+        data=data_string,
+        headers=headers
+    )
+    
+    return response.json()
 ```
 
-### **JavaScript/Node.js**
+### JavaScript/Node.js
 ```javascript
 const crypto = require('crypto');
 const axios = require('axios');
 
-function sendCrashReport(crashData, secretKey, apiUrl) {
+function sendCrashReport(crashData, secretKey) {
     // Sort keys and serialize
-    const dataString = JSON.stringify(crashData, Object.keys(crashData).sort());
+    const sortedData = Object.keys(crashData)
+        .sort()
+        .reduce((obj, key) => {
+            obj[key] = crashData[key];
+            return obj;
+        }, {});
+    
+    const dataString = JSON.stringify(sortedData);
     
     // Generate signature
     const signature = crypto
@@ -149,29 +169,32 @@ function sendCrashReport(crashData, secretKey, apiUrl) {
         .update(dataString)
         .digest('hex');
     
-    // Prepare headers
+    // Send request
     const headers = {
         'Content-Type': 'application/json',
         'X-HMAC-Signature': `sha256=${signature}`
     };
     
-    // Send request
-    return axios.post(apiUrl, dataString, { headers });
+    return axios.post(
+        'https://crash-analytics-api.mayuresh-kinare.workers.dev/report',
+        dataString,
+        { headers }
+    );
 }
 ```
 
-### **cURL**
+### cURL
 ```bash
 #!/bin/bash
 
-# Your data
-CRASH_DATA='{"app_name":"my-app","app_version":"v1.0.0","crash_type":"error","crash_message":"Test","crash_timestamp":"2025-08-30T21:30:00Z","platform":"bash","hardware_specs":"test"}'
+# Your secret key
+SECRET_KEY="ed61a02c6c60488e5c54b3f9a6aacc11b4fa3f60fed38f0134310cc333237490"
 
-# Your secret
-SECRET="ed61a02c6c60488e5c54b3f9a6aacc11b4fa3f60fed38f0134310cc333237490"
+# Crash data (keys must be sorted alphabetically)
+CRASH_DATA='{"app_name":"my-app","app_version":"v1.0.0","crash_type":"error","crash_message":"Test crash","crash_timestamp":"2025-01-27T12:00:00Z","platform":"bash"}'
 
-# Generate signature
-SIGNATURE=$(echo -n "$CRASH_DATA" | openssl dgst -sha256 -hmac "$SECRET" | cut -d' ' -f2)
+# Generate HMAC signature
+SIGNATURE=$(echo -n "$CRASH_DATA" | openssl dgst -sha256 -hmac "$SECRET_KEY" | cut -d' ' -f2)
 
 # Send request
 curl -X POST \
@@ -181,7 +204,7 @@ curl -X POST \
   -d "$CRASH_DATA"
 ```
 
-### **Go**
+### Go
 ```go
 package main
 
@@ -193,22 +216,23 @@ import (
     "fmt"
     "net/http"
     "sort"
-    "strings"
 )
 
-func sendCrashReport(crashData map[string]interface{}, secretKey, apiURL string) error {
-    // Sort keys and serialize
+func sendCrashReport(crashData map[string]interface{}, secretKey string) error {
+    // Sort keys
     keys := make([]string, 0, len(crashData))
     for k := range crashData {
         keys = append(keys, k)
     }
     sort.Strings(keys)
     
+    // Create sorted data
     sortedData := make(map[string]interface{})
     for _, k := range keys {
         sortedData[k] = crashData[k]
     }
     
+    // Serialize
     dataBytes, err := json.Marshal(sortedData)
     if err != nil {
         return err
@@ -219,8 +243,10 @@ func sendCrashReport(crashData map[string]interface{}, secretKey, apiURL string)
     h.Write(dataBytes)
     signature := hex.EncodeToString(h.Sum(nil))
     
-    // Prepare request
-    req, err := http.NewRequest("POST", apiURL, strings.NewReader(string(dataBytes)))
+    // Send request
+    req, err := http.NewRequest("POST", 
+        "https://crash-analytics-api.mayuresh-kinare.workers.dev/report",
+        bytes.NewReader(dataBytes))
     if err != nil {
         return err
     }
@@ -228,7 +254,6 @@ func sendCrashReport(crashData map[string]interface{}, secretKey, apiURL string)
     req.Header.Set("Content-Type", "application/json")
     req.Header.Set("X-HMAC-Signature", "sha256="+signature)
     
-    // Send request
     client := &http.Client{}
     resp, err := client.Do(req)
     if err != nil {
@@ -240,50 +265,86 @@ func sendCrashReport(crashData map[string]interface{}, secretKey, apiURL string)
 }
 ```
 
-## 🔍 Troubleshooting
+## Troubleshooting Common Errors
 
-### **Common Authentication Errors**
+### "Invalid signature" Error
 
-#### **"Invalid signature" Error**
-- ✅ Check that JSON keys are sorted
-- ✅ Verify you're sending raw data, not parsed JSON
-- ✅ Ensure the `sha256=` prefix is included
-- ✅ Confirm the secret key is correct
+This usually means the signature doesn't match the data being sent:
 
-#### **"Missing signature" Error**
-- ✅ Include `X-HMAC-Signature` header
-- ✅ Check header name spelling (case-sensitive)
+**Common causes:**
+- Keys not sorted alphabetically
+- Using `json=` instead of `data=` in requests
+- Different JSON serialization (spaces, formatting)
+- Missing `sha256=` prefix
 
-#### **"Signature format invalid" Error**
-- ✅ Ensure signature is 64 characters (32 bytes hex)
-- ✅ Include `sha256=` prefix in header value
+**Debug steps:**
+1. Verify key sorting
+2. Check the exact string being signed
+3. Ensure you're sending the same string
+4. Verify signature format
 
-### **Debug Steps**
-1. **Log the data string** used for signature generation
-2. **Verify the signature** matches what you're sending
-3. **Check request headers** in your HTTP client
-4. **Compare with working examples** above
+### "Missing required fields" Error
 
-## 🛡️ Security Best Practices
+Check that all required fields are present and properly formatted:
 
-### **1. Keep Your Secret Secure**
+```python
+required_fields = [
+    "app_name",
+    "app_version",  # Must start with 'v'
+    "crash_type",
+    "crash_message",
+    "crash_timestamp",  # Must be recent (within 24 hours)
+    "platform"
+]
+```
+
+## Security Best Practices
+
+### Keep Your Secret Secure
 - Never commit secrets to version control
-- Use environment variables or secure storage
-- Rotate secrets periodically
-- Limit access to secret keys
+- Use environment variables or secure secret management
+- Rotate secrets regularly
+- Limit access to your secret key
 
-### **2. Validate Input Data**
-- Sanitize all input before sending
-- Don't include sensitive user information
+### Validate Input Data
+- Sanitize crash data before sending
+- Remove sensitive information (passwords, tokens)
 - Validate data types and formats
-- Set reasonable size limits
+- Set reasonable limits on data size
 
-### **3. Monitor Usage**
-- Track API call patterns
+### Monitor Usage
+- Track API usage patterns
 - Set up alerts for unusual activity
-- Monitor rate limiting responses
-- Log authentication failures
+- Monitor for signature failures
+- Log authentication attempts
+
+## Testing Your Implementation
+
+Use our test endpoint to verify your HMAC implementation:
+
+```python
+# Test with minimal data
+test_data = {
+    "app_name": "test-app",
+    "app_version": "v1.0.0",
+    "crash_type": "info",
+    "crash_message": "Test crash report",
+    "crash_timestamp": "2025-01-27T12:00:00Z",
+    "platform": "python"
+}
+
+# Generate and send test request
+response = send_crash_report(test_data, your_secret_key)
+print(f"Test result: {response}")
+```
+
+## Related Documentation
+
+- [API Overview](index.md) - Complete API documentation
+- [Code Examples](examples.md) - Working examples in multiple languages
+- [Best Practices](best-practices.md) - Security and integration guidelines
+- [Oopsie Daisy Integration](oopsie-daisy-integration.md) - Real-world example
 
 ---
 
-**Need help with authentication?** Check the [Examples](examples.md) section for more code samples, or [open an issue](https://github.com/reshdesu/crash-analytics-api/issues) for support!
+**Need help with authentication?** Check the [Examples](examples.md) section for working code samples, or [open an issue](https://github.com/reshdesu/crash-analytics-api/issues) for support!
