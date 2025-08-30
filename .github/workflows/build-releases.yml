@@ -384,10 +384,23 @@ jobs:
         wget -c "https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage"
         chmod +x appimagetool-x86_64.AppImage
         
-        # Create AppImage
-        ./appimagetool-x86_64.AppImage "dist/AppDir" "dist/OopsieDaisy-Linux-x86_64.AppImage"
+        # Extract the AppImage tool since FUSE isn't available in CI
+        echo "Extracting AppImage tool..."
+        ./appimagetool-x86_64.AppImage --appimage-extract
+        
+        # Create AppImage using the extracted tool
+        echo "Creating AppImage using extracted tool..."
+        ./squashfs-root/AppRun "dist/AppDir" "dist/OopsieDaisy-Linux-x86_64.AppImage"
         
         echo "AppImage created: dist/OopsieDaisy-Linux-x86_64.AppImage"
+        
+        # Create fallback tar.gz package for systems without AppImage support
+        echo "Creating fallback tar.gz package..."
+        cd "dist"
+        tar -czf "OopsieDaisy-Linux-x86_64.tar.gz" AppDir/
+        cd ..
+        echo "SUCCESS: Fallback package created: dist/OopsieDaisy-Linux-x86_64.tar.gz"
+        ls -la "dist/OopsieDaisy-Linux-x86_64.tar.gz"
     
     - name: Test Linux executable and crash reporting
       run: |
