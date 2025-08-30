@@ -9,8 +9,12 @@ def main() -> None:
         # Test Windows GUI functionality including Qt components
         try:
             # Test core recovery engine
-            from .advanced_recovery import AdvancedRecoveryEngine
-            print("Recovery engine import successful")
+            try:
+                from .advanced_recovery import AdvancedRecoveryEngine
+                print("Recovery engine import successful")
+            except ImportError:
+                from oopsie_daisy.advanced_recovery import AdvancedRecoveryEngine
+                print("Recovery engine import successful (absolute)")
             
             # Test platform detection
             import platform
@@ -18,12 +22,20 @@ def main() -> None:
             print(f"Platform detected: {system}")
             
             # Test Qt-based hardware monitoring (critical for Windows GUI)
-            from .hardware_monitor_qt import HardwareMonitor
-            print("Hardware monitor import successful")
+            try:
+                from .hardware_monitor_qt import HardwareMonitor
+                print("Hardware monitor import successful")
+            except ImportError:
+                from oopsie_daisy.hardware_monitor_qt import HardwareMonitor
+                print("Hardware monitor import successful (absolute)")
             
             # Test GUI components (this is what we want to validate on Windows)
-            from .recovery_wizard import DriveSelectionWidget
-            print("UI components import successful")
+            try:
+                from .recovery_wizard import DriveSelectionWidget
+                print("UI components import successful")
+            except ImportError:
+                from oopsie_daisy.recovery_wizard import DriveSelectionWidget
+                print("UI components import successful (absolute)")
             
             # Test that we can create core components
             engine = AdvancedRecoveryEngine()
@@ -49,8 +61,12 @@ def main() -> None:
         
         try:
             # Test crash reporter import and initialization
-            from .crash_reporter import CrashReporter
-            print("Crash reporter import successful")
+            try:
+                from .crash_reporter import CrashReporter
+                print("Crash reporter import successful")
+            except ImportError:
+                from oopsie_daisy.crash_reporter import CrashReporter
+                print("Crash reporter import successful (absolute)")
             
             # Test crash reporter creation
             reporter = CrashReporter()
@@ -93,5 +109,11 @@ def main() -> None:
             return
     
     # Normal GUI mode
-    from .app import run_app
+    try:
+        from .app import run_app
+    except ImportError:
+        from oopsie_daisy.app import run_app
     run_app()
+
+if __name__ == "__main__":
+    main()

@@ -2,6 +2,7 @@ import sys
 import os
 import platform
 import subprocess
+import traceback
 from pathlib import Path
 from typing import List, Optional
 import random
@@ -849,6 +850,27 @@ def run_app():
         
     except Exception as e:
         print(f"Failed to start GUI application: {e}")
+        
+        # Send crash report for GUI initialization failure
+        try:
+            from .crash_reporter import CrashReporter
+            reporter = CrashReporter()
+            reporter.report_crash(
+                error_message=f"GUI initialization failed: {str(e)}",
+                stack_trace=traceback.format_exc(),
+                context={
+                    "app_component": "gui_initialization",
+                    "user_action": "app_startup",
+                    "qt_platform": os.environ.get('QT_QPA_PLATFORM', 'not_set'),
+                    "display": os.environ.get('DISPLAY', 'not_set'),
+                    "x11_runtime": os.environ.get('XDG_RUNTIME_DIR', 'not_set')
+                },
+                severity="error"
+            )
+            print("Crash report sent for GUI initialization failure")
+        except Exception as crash_error:
+            print(f"Failed to send crash report: {crash_error}")
+        
         print("Available Qt platforms:")
         try:
             from PySide6.QtWidgets import QApplication
@@ -880,9 +902,44 @@ def run_app():
                 
             except Exception as platform_error:
                 print(f"Platform {platform} failed: {platform_error}")
+                # Send crash report for each platform failure
+                try:
+                    from .crash_reporter import CrashReporter
+                    reporter = CrashReporter()
+                    reporter.report_crash(
+                        error_message=f"Qt platform '{platform}' failed: {str(platform_error)}",
+                        stack_trace=traceback.format_exc(),
+                        context={
+                            "app_component": "qt_platform_fallback",
+                            "user_action": "app_startup",
+                            "qt_platform": platform,
+                            "display": os.environ.get('DISPLAY', 'not_set')
+                        },
+                        severity="warning"
+                    )
+                except:
+                    pass
                 continue
         
         print("All GUI platforms failed. Starting in console mode...")
+        # Send crash report for complete GUI failure
+        try:
+            from .crash_reporter import CrashReporter
+            reporter = CrashReporter()
+            reporter.report_crash(
+                error_message="All GUI platforms failed, falling back to console mode",
+                stack_trace="GUI initialization completely failed",
+                context={
+                    "app_component": "gui_fallback",
+                    "user_action": "app_startup",
+                    "fallback_mode": "console"
+                },
+                severity="warning"
+            )
+            print("Crash report sent for GUI fallback to console mode")
+        except Exception as crash_error:
+            print(f"Failed to send crash report: {crash_error}")
+        
         # Fallback to console mode
         from .recovery_wizard import RecoveryWizard
         wizard = RecoveryWizard()
