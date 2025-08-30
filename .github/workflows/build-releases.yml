@@ -333,7 +333,7 @@ jobs:
     - name: Install system dependencies
       run: |
         sudo apt-get update
-        sudo apt-get install -y libxcb-cursor0 libxcb-cursor-dev libgl1-mesa-dev libegl1-mesa-dev libxrandr2 libxss1 libxcursor1 libxcomposite1 libasound2t64 libxi6 libxtst6 wget desktop-file-utils
+        sudo apt-get install -y libxcb-cursor0 libxcb-cursor-dev libgl1-mesa-dev libegl1-mesa-dev libxrandr2 libxss1 libxcursor1 libxcomposite1 libasound2t64 libxi6 libxtst6 wget desktop-file-utils appimagetool
     
     - name: Install uv
       run: pip install uv
@@ -380,26 +380,36 @@ jobs:
         Keywords=recovery;file;deleted;restore;recover;
         EOF
         
-        # Download AppImage tools
-        wget -c "https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage"
-        chmod +x appimagetool-x86_64.AppImage
-        
-        # Extract the AppImage tool since FUSE isn't available in CI
-        echo "Extracting AppImage tool..."
-        ./appimagetool-x86_64.AppImage --appimage-extract
-        
-        # Try using the extracted appimagetool binary directly
-        echo "Creating AppImage using extracted appimagetool binary..."
-        cd "dist"
-        
-        # Copy desktop file to multiple locations to ensure it's found
-        cp "AppDir/usr/share/applications/oopsie-daisy.desktop" "oopsie-daisy.desktop"
-        cp "AppDir/usr/share/applications/oopsie-daisy.desktop" "../oopsie-daisy.desktop"
-        
-        # Try using the extracted appimagetool binary
-        ../squashfs-root/usr/bin/appimagetool "AppDir" "OopsieDaisy-Linux-x86_64.AppImage"
-        
-        cd ..
+        # Try to use system appimagetool first
+        if command -v appimagetool >/dev/null 2>&1; then
+          echo "Using system appimagetool..."
+          cd "dist"
+          appimagetool "AppDir" "OopsieDaisy-Linux-x86_64.AppImage"
+          cd ..
+        else
+          echo "System appimagetool not found, trying alternative approach..."
+          
+          # Download AppImage tools
+          wget -c "https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage"
+          chmod +x appimagetool-x86_64.AppImage
+          
+          # Extract the AppImage tool since FUSE isn't available in CI
+          echo "Extracting AppImage tool..."
+          ./appimagetool-x86_64.AppImage --appimage-extract
+          
+          # Try using the extracted appimagetool binary directly
+          echo "Creating AppImage using extracted appimagetool binary..."
+          cd "dist"
+          
+          # Copy desktop file to multiple locations to ensure it's found
+          cp "AppDir/usr/share/applications/oopsie-daisy.desktop" "oopsie-daisy.desktop"
+          cp "AppDir/usr/share/applications/oopsie-daisy.desktop" "../oopsie-daisy.desktop"
+          
+          # Try using the extracted appimagetool binary
+          ../squashfs-root/usr/bin/appimagetool "AppDir" "OopsieDaisy-Linux-x86_64.AppImage"
+          
+          cd ..
+        fi
         
         echo "AppImage created: dist/OopsieDaisy-Linux-x86_64.AppImage"
         
